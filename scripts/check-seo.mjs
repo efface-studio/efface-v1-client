@@ -49,6 +49,17 @@ async function check(base) {
     return response;
   }
 
+  // The CDN can prepend its own groups for AI crawlers. Inspect only the
+  // general search groups so those policies remain independent.
+  const robotsFile = await get("/robots.txt");
+  assert.match(robotsFile.headers.get("content-type") || "", /^text\/plain/i);
+  const groups = (await robotsFile.text()).split(/(?=^user-agent:)/im)
+    .filter((group) => /^user-agent:\s*(?:\*|googlebot|bingbot|yeti)\s*$/im.test(group));
+  assert.ok(groups.some((group) => /^allow:\s*\/\s*$/im.test(group)));
+  for (const group of groups) {
+    assert.doesNotMatch(group, /^disallow:\s*\/(?:en\/?)?\s*$/im);
+  }
+
   const redirect = await get("/ko", 307);
   assert.equal(new URL(redirect.headers.get("location"), base).pathname, "/");
   await redirect.body?.cancel();
