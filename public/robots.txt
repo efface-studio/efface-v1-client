@@ -1,0 +1,3 @@
+# Crawlers need to fetch the old landing pages to see their noindex directives.
+User-agent: *
+Allow: /

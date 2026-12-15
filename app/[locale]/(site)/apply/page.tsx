@@ -3,6 +3,7 @@ import { Clock, FileText, Sparkles, Shield } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
+import { shopPageMetadata } from "@/lib/shop-metadata";
 
 const icons = [FileText, Clock, Sparkles, Shield];
 
@@ -13,10 +14,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Meta" });
-  return {
+  return shopPageMetadata(locale, "/apply", {
     title: t("applyTitle"),
     description: t("applyDescription"),
-  };
+  });
 }
 
 export default async function ApplyPage({ params }: { params: Promise<{ locale: string }> }) {
