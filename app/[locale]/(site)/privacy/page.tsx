@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
+import { shopPageMetadata } from "@/lib/shop-metadata";
 
 type Locale = "ko" | "en";
 
@@ -9,7 +10,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return locale === "en"
+  const copy = locale === "en"
     ? {
         title: "Privacy Policy",
         description: "How efface collects, uses, retains, and disposes of personal information.",
@@ -18,6 +19,7 @@ export async function generateMetadata({
         title: "개인정보처리방침",
         description: "efface의 개인정보 수집·이용·보관·파기에 관한 안내.",
       };
+  return shopPageMetadata(locale, "/privacy", copy);
 }
 
 const sectionsKo = [

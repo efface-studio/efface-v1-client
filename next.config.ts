@@ -86,6 +86,7 @@ const nextConfig: NextConfig = {
         // every page load.
         source: "/",
         headers: [
+          { key: "X-Robots-Tag", value: "noindex, follow" },
           {
             key: "Cache-Control",
             value:
@@ -96,6 +97,7 @@ const nextConfig: NextConfig = {
       {
         source: "/(en|ko)",
         headers: [
+          { key: "X-Robots-Tag", value: "noindex, follow" },
           {
             key: "Cache-Control",
             value:

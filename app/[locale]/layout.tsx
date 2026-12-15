@@ -3,14 +3,11 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import StructuredData from "@/components/StructuredData";
+import { SHOP_ORIGIN, shopPageMetadata } from "@/lib/shop-metadata";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
-
-const SITE_URL = "https://shop.efface.dev";
-const OG_IMAGE = `${SITE_URL}/og.png`;
 
 export async function generateMetadata({
   params,
@@ -19,21 +16,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Meta" });
-  // Tab title is short ("efface") so it doesn't get truncated by the browser.
-  // OG / Twitter / SEO get the full tagline-bearing title separately below.
   const fullTitle = t("title");
-  const description = t("description");
-  const url = locale === routing.defaultLocale ? SITE_URL : `${SITE_URL}/${locale}`;
 
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(SHOP_ORIGIN),
+    ...shopPageMetadata(locale, "", { title: fullTitle, description: t("description") }),
     title: {
       default: fullTitle,
       template: "%s | efface",
     },
-    description,
     applicationName: "efface",
-    authors: [{ name: "Seojiwan Suh", url: SITE_URL }],
+    authors: [
+      locale === "ko"
+        ? { name: "서지완", url: "https://efface.dev/ko/jiwan-seo" }
+        : { name: "Jiwan SEO", url: "https://efface.dev/jiwan-seo" },
+    ],
     creator: "efface",
     publisher: "efface",
     formatDetection: { telephone: false, email: false, address: false },
@@ -41,34 +38,6 @@ export async function generateMetadata({
       capable: true,
       title: "efface",
       statusBarStyle: "black-translucent",
-    },
-    alternates: {
-      canonical: url,
-      languages: Object.fromEntries(
-        routing.locales.map((l) => [l, l === routing.defaultLocale ? SITE_URL : `${SITE_URL}/${l}`])
-      ),
-    },
-    openGraph: {
-      type: "website",
-      url,
-      siteName: "efface",
-      title: fullTitle,
-      description,
-      locale: locale === "ko" ? "ko_KR" : "en_US",
-      images: [
-        {
-          url: OG_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: "efface — Erase the complexity. Keep the effect.",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description,
-      images: [OG_IMAGE],
     },
     verification: {
       other: {
@@ -113,7 +82,6 @@ export default async function LocaleLayout({
         <link rel="mask-icon" href="/logo.svg" color="#0a0a0a" />
       </head>
       <body className="min-h-screen flex flex-col">
-        <StructuredData locale={locale} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

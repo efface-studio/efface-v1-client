@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { portfolioStatic, mergePortfolioItems, type PortfolioTranslated } from "@/lib/portfolio";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import type { Metadata } from "next";
+import { shopPageMetadata } from "@/lib/shop-metadata";
 
 export function generateStaticParams() {
   return portfolioStatic.map((it) => ({ slug: it.slug.toLowerCase() }));
@@ -23,15 +24,11 @@ export async function generateMetadata(
   const { slug, locale } = await params;
   const item = await getItem(slug, locale);
   if (!item) return { title: "Not found" };
-  return {
+  return shopPageMetadata(locale, `/work/${item.slug.toLowerCase()}`, {
     title: item.title,
     description: item.summary,
-    openGraph: {
-      title: item.title,
-      description: item.summary,
-      images: [item.image],
-    },
-  };
+    image: item.image,
+  });
 }
 
 export default async function CaseStudyPage(
